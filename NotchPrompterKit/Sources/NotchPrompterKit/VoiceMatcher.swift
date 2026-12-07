@@ -97,7 +97,9 @@ public struct VoiceMatcher {
         if task != heardTask { heardTask = task; lastUsedSpoken = -1 }
         heardCount = heard.count
         // The recogniser sometimes revises its guess into fewer words; let the newest one count again.
-        if heard.count - 1 < lastUsedSpoken { lastUsedSpoken = heard.count - 2 }
+        // Never below -1: a result with no words (at the end of a take) would otherwise let the
+        // guard below pass and read heard[-1].
+        if heard.count - 1 < lastUsedSpoken { lastUsedSpoken = max(-1, heard.count - 2) }
         // Each heard word may move the cursor once; later partial results repeat the same words.
         guard heard.count - 1 > lastUsedSpoken, !words.isEmpty else { return false }
         // Try the newest word first. If it was misheard, one of the other new words may still fit,

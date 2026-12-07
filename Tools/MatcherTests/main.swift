@@ -128,5 +128,16 @@ do {
     check(text.substring(to: m.saidEnd(in: text)) == "He said \"stop\"", "a closing quote belongs to the said word")
 }
 
+do {
+    // At the end of a take the recogniser can revise its result to no words at all.
+    var m = matcher()
+    speak(&m, "hi everyone and thanks")
+    m.follow([], task: 1)
+    m.follow(["", " "], task: 1)
+    check(m.cursor == 4, "an empty result does not crash or move (cursor \(m.cursor))")
+    speak(&m, "for joining", task: 1)
+    check(m.cursor == 6, "words after an empty result still move (cursor \(m.cursor))")
+}
+
 print(failures == 0 ? "All tests passed" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)
